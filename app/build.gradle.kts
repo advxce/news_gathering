@@ -42,6 +42,12 @@ android {
 
 dependencies {
 
+    implementation(project(":core:network"))
+
+    implementation(libs.androidx.datastore.preferences)
+    // Tink для шифрования
+    implementation(libs.tink.android)
+
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
     implementation(platform(libs.network.okhttp.bom))
