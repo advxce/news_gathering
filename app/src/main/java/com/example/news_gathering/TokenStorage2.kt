@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.crypto.tink.Aead
-import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.aead.AeadKeyTemplates
@@ -23,7 +22,7 @@ const val JWT_TOKEN = "jwt_token"
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(SECURE_PREFS)
 
-class TokenStorage(private val context: Context) {
+class TokenStorage2(private val context: Context) {
 
     private val keysetHandle: KeysetHandle by lazy {
         try {

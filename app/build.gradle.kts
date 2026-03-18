@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.0"
+    kotlin("kapt")
 }
 
 android {
@@ -43,6 +44,10 @@ android {
 dependencies {
 
     implementation(project(":core:network"))
+    implementation(project(":core:data"))
+
+    implementation (libs.dagger)
+    kapt (libs.dagger.compiler)
 
     implementation(libs.androidx.datastore.preferences)
     // Tink для шифрования

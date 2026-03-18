@@ -6,7 +6,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 
-interface RolesAPi {
+interface RolesApi {
 
     @GET("roles")
     suspend fun getAllRoles(): Response<List<RoleDTO>>

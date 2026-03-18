@@ -35,10 +35,16 @@ android {
 
 dependencies {
 
-    implementation(libs.room.runtime)
+    implementation(project(":core:network"))
+    implementation(libs.network.retrofit)
+
+    implementation (libs.dagger)
+    kapt (libs.dagger.compiler)
+
+    api(libs.room.runtime)
     kapt(libs.room.compiler)
     annotationProcessor(libs.room.compiler)
-    implementation(libs.room.ktx)
+    api(libs.room.ktx)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

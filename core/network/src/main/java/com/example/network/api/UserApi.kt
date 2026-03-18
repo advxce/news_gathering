@@ -22,4 +22,7 @@ interface UserApi {
     @DELETE("users/{id}")
     suspend fun deleteUserById(@Path("id") id: Long)
 
+    @POST("users/{id}")
+    suspend fun updateUser(@Path("id") id: Long, @Body userDTO: UserDTO): Response<UserDTO>
+
 }

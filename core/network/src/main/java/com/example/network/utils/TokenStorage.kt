@@ -13,21 +13,31 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.core.Preferences
+import com.google.crypto.tink.aead.AeadConfig
+import com.google.crypto.tink.aead.AeadKeyTemplates
+import java.security.GeneralSecurityException
+import javax.inject.Inject
 
 const val SECURE_PREFS = "secure_prefs"
 const val JWT_TOKEN = "jwt_token"
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(SECURE_PREFS)
 
-class TokenStorage(private val context: Context) {
+class TokenStorage @Inject constructor (private val context: Context) {
 
     private val keysetHandle: KeysetHandle by lazy {
-        AndroidKeysetManager.Builder()
-            .withSharedPref(context, KEYSET_NAME, SECURE_PREFS)
-            .withKeyTemplate(KeyTemplates.get(KEY_TEMPLATE))
-            .withMasterKeyUri(MASTER_KEY_URI)
-            .build()
-            .keysetHandle
+        try {
+            AeadConfig.register()
+
+            AndroidKeysetManager.Builder()
+                .withSharedPref(context, "master_keyset", "secure_prefs")
+                .withKeyTemplate(AeadKeyTemplates.AES256_GCM)
+                .withMasterKeyUri("android-keystore://master_key")
+                .build()
+                .keysetHandle
+        } catch (e: GeneralSecurityException) {
+            throw RuntimeException("Failed to initialize Tink", e)
+        }
     }
     private val aead: Aead by lazy {
         keysetHandle.getPrimitive(Aead::class.java)
