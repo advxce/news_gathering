@@ -3,20 +3,23 @@ package com.example.data.repository
 import android.util.Log
 import com.example.data.dao.CommentDao
 import com.example.data.entity.CommentsEntity
+import com.example.data.mapper.toDomain
 import com.example.data.mapper.toEntity
+import com.example.domain.model.Comment
+import com.example.domain.repository.CommentRepository
 import com.example.network.api.CommentApi
 import com.example.network.dto.comment.CommentBody
 import com.example.network.utils.NetworkChecker
 import okio.IOException
 import javax.inject.Inject
 
-class CommentRepository @Inject constructor(
+class CommentRepositoryImpl @Inject constructor(
     private val commentDao: CommentDao,
     private val commentApi: CommentApi,
     private val networkChecker: NetworkChecker
-) {
+): CommentRepository {
 
-    suspend fun getCommentsByUser(userId: Long): List<CommentsEntity> {
+    override suspend fun getCommentsByUser(userId: Long): List<Comment> {
         if (networkChecker.hasInternetConnection()) {
             try {
                 val response = commentApi.getCommentByUserId(userId)
@@ -24,7 +27,8 @@ class CommentRepository @Inject constructor(
                     response.body()?.let { remoteComments ->
                         val comments = remoteComments.map { it.toEntity() }
                         commentDao.insertAllComments(comments)
-                        return comments
+                        val result = comments.map { it.toDomain() }
+                        return result
                     }
                 }
             } catch (e: Exception) {
@@ -32,20 +36,20 @@ class CommentRepository @Inject constructor(
             }
         }
 
-        return commentDao.getCommentsByUser(userId)
+        return commentDao.getCommentsByUser(userId).map { it.toDomain() }
     }
 
 
-    suspend fun getCommentsByNews(newsId: Long): List<CommentsEntity> {
-        return commentDao.getCommentsByNews(newsId)
+    override suspend fun getCommentsByNews(newsId: Long): List<Comment> {
+        return commentDao.getCommentsByNews(newsId).map { it.toDomain() }
     }
 
 
-    suspend fun createComment(
+    override suspend fun createComment(
         userId: Long,
         newsId: Long,
         content: String
-    ): CommentsEntity {
+    ): Comment {
         if (!networkChecker.hasInternetConnection()) {
             throw IOException("No internet connection")
         }
@@ -67,7 +71,7 @@ class CommentRepository @Inject constructor(
         val commentEntity = createdComment.toEntity()
         commentDao.createComment(commentEntity)
 
-        return commentEntity
+        return commentEntity.toDomain()
     }
 
 }

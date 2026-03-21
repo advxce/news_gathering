@@ -14,4 +14,7 @@ data class UserEntity(
     val email: String? = null,
     val roleId: Long? = null,
     val name: String,
+    val token: String? = null,
+    val isAuthenticated: Boolean = false,
+    val lastLoginTime: Long = 0
 )

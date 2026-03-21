@@ -36,6 +36,7 @@ android {
 dependencies {
 
     implementation(project(":core:network"))
+    implementation(project(":core:domain"))
     implementation(libs.network.retrofit)
 
     implementation (libs.dagger)

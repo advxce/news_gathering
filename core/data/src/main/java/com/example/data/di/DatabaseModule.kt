@@ -24,7 +24,9 @@ class DatabaseModule {
             context,
             NewsDatabase::class.java,
             DATABASE_NAME
-        ).fallbackToDestructiveMigration().build()
+        )
+            .addMigrations(NewsDatabase.MIGRATION_1_2)
+            .build()
     }
 
     @Provides

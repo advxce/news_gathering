@@ -3,23 +3,26 @@ package com.example.data.repository
 import android.util.Log
 import com.example.data.dao.PermissionDao
 import com.example.data.entity.RolePermissionsEntity
+import com.example.data.mapper.toDomain
+import com.example.domain.model.RolePermission
+import com.example.domain.repository.RolePermissionRepository
 import com.example.network.api.RolePermissionApi
 import com.example.network.dto.rolePermission.RolePermissionDTO
 import com.example.network.utils.NetworkChecker
 import java.io.IOException
 import javax.inject.Inject
 
-class RolePermissionRepository @Inject constructor(
+class RolePermissionRepositoryImpl @Inject constructor(
     private val permissionDao: PermissionDao,
     private val rolePermissionApi: RolePermissionApi,
     private val networkChecker: NetworkChecker
-) {
+): RolePermissionRepository {
 
 
-    suspend fun assignPermissionToRole(
+    override suspend fun assignPermissionToRole(
         roleId: Long,
         permissionId: Long
-    ): RolePermissionsEntity {
+    ): RolePermission {
         if (!networkChecker.hasInternetConnection()) {
             throw IOException("No internet connection")
         }
@@ -45,18 +48,18 @@ class RolePermissionRepository @Inject constructor(
             id = created.id ?: -1
         )
         permissionDao.assignPermissionToRole(relation)
-
-        return relation
+        val result = relation.toDomain()
+        return result
     }
 
-    suspend fun removePermissionFromRole(
+    override suspend fun removePermissionFromRole(
         roleId: Long,
         permissionId: Long
     ) {
         permissionDao.removePermissionFromRole(roleId, permissionId)
     }
 
-    suspend fun getAllRolePermissions(): List<RolePermissionsEntity> {
+    override suspend fun getAllRolePermissions(): List<RolePermission> {
         if (networkChecker.hasInternetConnection()) {
             try {
                 val response = rolePermissionApi.getAllRolePermissions()
@@ -78,7 +81,7 @@ class RolePermissionRepository @Inject constructor(
         }
 
 
-        return permissionDao.getAllRolePermissions()
+        return permissionDao.getAllRolePermissions().map { it.toDomain() }
     }
 
 

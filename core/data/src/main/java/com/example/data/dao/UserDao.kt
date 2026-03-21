@@ -38,4 +38,23 @@ interface UserDao {
     @Delete
     suspend fun deleteUser(user: UserEntity)
 
+
+    @Query("SELECT * FROM user WHERE username = :username")
+    suspend fun getUserByUsername(username: String): UserEntity?
+
+    @Query("SELECT * FROM user WHERE email = :email")
+    suspend fun getUserByEmail(email: String): UserEntity?
+
+    @Query("SELECT * FROM user WHERE isAuthenticated = 1 LIMIT 1")
+    fun getAuthenticatedUser(): Flow<UserEntity?>
+
+    @Query("UPDATE user SET isAuthenticated = 0, token = NULL")
+    suspend fun logoutAllUsers()
+
+    @Query("UPDATE user SET isAuthenticated = 0, token = NULL WHERE id = :userId")
+    suspend fun logoutUser(userId: Long)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM user WHERE isAuthenticated = 1)")
+    suspend fun hasAuthenticatedUser(): Boolean
+
 }

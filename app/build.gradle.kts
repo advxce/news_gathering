@@ -34,6 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
+
         jvmTarget = "11"
     }
     buildFeatures {
@@ -45,6 +46,9 @@ dependencies {
 
     implementation(project(":core:network"))
     implementation(project(":core:data"))
+    implementation(project(":core:domain"))
+    implementation(project(":core"))
+    implementation(project(":features:auth"))
 
     implementation (libs.dagger)
     kapt (libs.dagger.compiler)
@@ -52,6 +56,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     // Tink для шифрования
     implementation(libs.tink.android)
+
+    implementation(libs.androidx.viewmodel.compose)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
