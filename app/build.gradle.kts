@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.tink.android)
 
     implementation(libs.androidx.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit2.kotlinx.serialization.converter)

@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.data.entity.NewsEntity
+import com.example.data.entity.UserEntity
 import com.example.network.dto.news.NewsDTO
 import kotlinx.coroutines.flow.Flow
 import okhttp3.ResponseBody
@@ -30,6 +31,9 @@ interface NewsDao {
     """)
     fun getNewsByCategoryName(categoryName: String): Flow<List<NewsEntity>>
 
+
+    @Query("SELECT * FROM news WHERE title LIKE :title || '%'")
+    fun searchNewsByTitle(title: String): Flow<List<NewsEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertNews(news: List<NewsEntity>)

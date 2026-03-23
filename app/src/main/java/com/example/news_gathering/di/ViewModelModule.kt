@@ -3,6 +3,7 @@ package com.example.news_gathering.di
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.auth.login.viewModel.LoginViewModel
+import com.example.auth.register.viewModel.RegisterViewModel
 import com.example.core.di.AppViewModelFactory
 import com.example.core.di.ViewModelKey
 import dagger.Binds
@@ -21,5 +22,10 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(LoginViewModel::class)
     abstract fun bindLoginViewModel(viewModel: LoginViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(RegisterViewModel::class)
+    abstract fun bindRegisterViewModel(viewModel: RegisterViewModel): ViewModel
 
 }

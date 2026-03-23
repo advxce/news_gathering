@@ -11,4 +11,5 @@ interface NewsRepository {
 
     fun getNewsByCategoryName(categoryName: String): Flow<List<News>>
 
+    fun searchNewsByTitle(title: String): Flow<List<News>>
 }

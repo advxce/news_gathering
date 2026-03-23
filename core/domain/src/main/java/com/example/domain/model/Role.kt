@@ -8,7 +8,7 @@ package com.example.domain.model
 
 
 enum class Role{
+    QUEST,
     USER,
-    MODERATOR,
     ADMIN
 }

@@ -22,8 +22,8 @@ fun RoleEntity.toDTO(): RoleDTO {
 
 fun Role.toEntity(): RoleEntity {
     val (id, name, description) = when (this) {
-        Role.USER -> Triple(1L, "USER", "Обычный пользователь")
-        Role.MODERATOR -> Triple(2L, "MODERATOR", "Модератор")
+        Role.QUEST -> Triple(1L, "QUEST", "Обычный пользователь")
+        Role.USER -> Triple(2L, "USER", "Модератор")
         Role.ADMIN -> Triple(3L, "ADMIN", "Администратор")
     }
     return RoleEntity(
@@ -36,7 +36,7 @@ fun Role.toEntity(): RoleEntity {
 fun RoleEntity.toDomain(): Role {
     return when (name.uppercase()) {
         "ADMIN" -> Role.ADMIN
-        "MODERATOR" -> Role.MODERATOR
-        else -> Role.USER
+        "USER" -> Role.USER
+        else -> Role.QUEST
     }
 }

@@ -86,4 +86,8 @@ class NewsRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun searchNewsByTitle(title: String): Flow<List<News>> {
+        return newsDao.searchNewsByTitle(title).map { it.map { it.toDomain() } }
+    }
+
 }

@@ -32,11 +32,12 @@ class LoginViewModel @Inject constructor(
             is LoginAction.Login -> {
                 login(action.username, action.password)
             }
-            LoginAction.NavigateToRegister -> {
-                viewModelScope.launch {
-                    _effect.emit(LoginEffect.NavigateToRegister)
-                }
-            }
+        }
+    }
+
+    fun navigateToRegister() {
+        viewModelScope.launch {
+            _effect.emit(LoginEffect.NavigateToRegister)
         }
     }
 
@@ -49,14 +50,13 @@ class LoginViewModel @Inject constructor(
             _state.value = result.fold(
                 onSuccess = { user ->
                     val userUi = user.toUi()
-                    LoginState.Success(userUi).also {
-                        viewModelScope.launch {
-                            _effect.emit(LoginEffect.NavigateToHome(userUi))
-                        }
-                    }
+                    _effect.emit(LoginEffect.NavigateToHome(userUi))
+                    LoginState.Success(userUi)
                 },
                 onFailure = { error ->
+                    _effect.emit(LoginEffect.ShowError(error.message ?: "Login failed"))
                     LoginState.Error(error.message ?: "Login failed")
+
                 }
             )
         }

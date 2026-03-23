@@ -11,6 +11,8 @@ kotlinxSerializationJson = "1.8.0"
 lifecycleRuntimeKtx = "2.10.0"
 activityCompose = "1.12.4"
 composeBom = "2024.09.00"
+materialIconsExtended = "1.7.8"
+navigationCompose = "2.9.7"
 retrofit2KotlinxSerializationConverter = "1.0.0"
 
 retrofit = "3.0.0"
@@ -19,11 +21,14 @@ tinkAndroid = "1.16.0"
 appcompat = "1.7.1"
 material = "1.13.0"
 room = "2.8.1"
+uiTooling = "1.10.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsExtended" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 dagger = { module = "com.google.dagger:dagger", version.ref = "dagger" }
 dagger-compiler = { module = "com.google.dagger:dagger-compiler", version.ref = "dagger" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -53,6 +58,7 @@ room-runtime = {group = "androidx.room", name = "room-runtime", version.ref = "r
 room-compiler = {group = "androidx.room", name = "room-compiler", version.ref = "room"}
 room-ktx = {group = "androidx.room", name = "room-ktx", version.ref = "room"}
 androidx-viewmodel-compose = {group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose"}
+ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "uiTooling" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

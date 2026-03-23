@@ -22,17 +22,17 @@ fun createAuthenticatedUserEntity(
 
 fun mapRoleIdToEnum(roleId: Long): Role {
     return when (roleId) {
-        1L -> Role.USER
-        2L -> Role.MODERATOR
+        1L -> Role.QUEST
+        2L -> Role.USER
         3L -> Role.ADMIN
-        else -> Role.USER
+        else -> Role.QUEST
     }
 }
 
 fun mapRoleEnumToId(role: Role): Long {
     return when (role) {
-        Role.USER -> 1L
-        Role.MODERATOR -> 2L
+        Role.QUEST -> 1L
+        Role.USER -> 2L
         Role.ADMIN -> 3L
     }
 }

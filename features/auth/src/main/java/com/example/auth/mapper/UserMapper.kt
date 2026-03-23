@@ -25,9 +25,9 @@ fun UserUi.toDomain() =
 private fun mapStringToRole(roleString: String): Role {
     return when (roleString.uppercase()) {
         "ADMIN" -> Role.ADMIN
-        "MODERATOR" -> Role.MODERATOR
         "USER" -> Role.USER
-        else -> Role.USER
+        "QUEST" -> Role.QUEST
+        else -> Role.QUEST
     }
 }
 

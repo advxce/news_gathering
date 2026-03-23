@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,6 +38,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.auth.login.LoginScreen
 import com.example.auth.login.viewModel.LoginViewModel
 import com.example.auth.model.UserUi
+import com.example.auth.register.RegisterScreen
+import com.example.auth.register.viewModel.RegisterViewModel
 import com.example.news_gathering.ui.theme.News_gatheringTheme
 import javax.inject.Inject
 
@@ -93,7 +93,6 @@ fun AppNavigation(
             LoginScreen(
                 viewModel = loginViewModel,
                 onNavigateToHome = { user ->
-                    // Успешный логин - переходим на главный экран
                     Log.d("Navigation", "User logged in: ${user.username}")
                     currentUser = user
                     currentScreen = when (user.role.uppercase()) {
@@ -110,8 +109,21 @@ fun AppNavigation(
         }
 
         Screen.Register -> {
-            // Пока просто возвращаемся на логин
+
+            val registerViewModel: RegisterViewModel = viewModel(
+                factory = viewModelFactory,
+                key = "register_viewmodel"
+            )
+
             RegisterScreen(
+                viewModel = registerViewModel,
+                onNavigateToHome = {user->
+                    currentUser = user
+                    currentScreen = when (user.role.uppercase()) {
+                        "ADMIN" -> Screen.Admin
+                        else -> Screen.News
+                    }
+                },
                 onNavigateToLogin = {
                     currentScreen = Screen.Login
                 }
@@ -147,30 +159,6 @@ fun AppNavigation(
                     currentScreen = Screen.Login
                 }
             )
-        }
-    }
-}
-
-// Экран регистрации (заглушка)
-@Composable
-fun RegisterScreen(
-    onNavigateToLogin: () -> Unit
-) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Registration Screen",
-                style = MaterialTheme.typography.headlineMedium
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onNavigateToLogin) {
-                Text("Back to Login")
-            }
         }
     }
 }
@@ -221,7 +209,7 @@ fun NewsScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Role: ${user?.role ?: "USER"}",
+                    text = "Role: ${user?.role ?: "QUEST"}",
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (user?.isAdmin == true)
                         MaterialTheme.colorScheme.primary
