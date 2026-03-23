@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.0"
+    kotlin("kapt")
 }
 
 android {
@@ -33,6 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
+
         jvmTarget = "11"
     }
     buildFeatures {
@@ -41,6 +43,22 @@ android {
 }
 
 dependencies {
+
+    implementation(project(":core:network"))
+    implementation(project(":core:data"))
+    implementation(project(":core:domain"))
+    implementation(project(":core"))
+    implementation(project(":features:auth"))
+
+    implementation (libs.dagger)
+    kapt (libs.dagger.compiler)
+
+    implementation(libs.androidx.datastore.preferences)
+    // Tink для шифрования
+    implementation(libs.tink.android)
+
+    implementation(libs.androidx.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.retrofit2.kotlinx.serialization.converter)

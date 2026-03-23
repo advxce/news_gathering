@@ -21,4 +21,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "news_gathering"
 include(":app")
- 
+include(":core")
+include(":core:network")
+include(":core:data")
+include(":core:domain")
+include(":features")
+include(":features:auth")
+include(":features:news")
