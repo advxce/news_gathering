@@ -1,11 +1,17 @@
 package com.example.data.repository
 
 import android.util.Log
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map
 import com.example.data.dao.NewsDao
 import com.example.data.entity.NewsEntity
 import com.example.data.mapper.toDTO
 import com.example.data.mapper.toDomain
 import com.example.data.mapper.toEntity
+import com.example.data.paging.NewsRemoteMediator
 import com.example.domain.model.News
 import com.example.domain.repository.NewsRepository
 import com.example.network.api.NewsApi
@@ -24,70 +30,109 @@ class NewsRepositoryImpl @Inject constructor(
     private val networkChecker: NetworkChecker
 ) : NewsRepository {
 
-    override fun getAllNews(): Flow<List<News>> {
-        return flow {
-            val localFlowNews = newsDao.getAllNews().map { it.map { it.toDomain() } }
-            emitAll(localFlowNews)
-            if (networkChecker.hasInternetConnection()) {
-                try {
-                    val response = newsApi.getAllNews()
-                    if (response.isSuccessful) {
-                        response.body()?.let { newsDto ->
-                            val result = newsDto.map { it.toEntity() }
-                            newsDao.insertNews(result)
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e("REPO", "Error refreshing news", e)
-                }
+    @OptIn(ExperimentalPagingApi::class)
+    override fun getAllNews(): Flow<PagingData<News>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = true,
+                initialLoadSize = 20
+            ),
+            remoteMediator = NewsRemoteMediator(
+                newsDao = newsDao,
+                newsApi = newsApi,
+                networkChecker = networkChecker,
+                category = null,
+                searchQuery = null
+            ),
+            pagingSourceFactory = { newsDao.getNewsPagingSource() }
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
+        }
+    }
+
+    @OptIn(ExperimentalPagingApi::class)
+    override fun getNewsByCategory(category: String): Flow<PagingData<News>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                initialLoadSize = 20
+            ),
+            remoteMediator = NewsRemoteMediator(
+                newsDao = newsDao,
+                newsApi = newsApi,
+                networkChecker = networkChecker,
+                category = category,
+                searchQuery = null
+            ),
+            pagingSourceFactory = { newsDao.getPagingSourceByCategoryName(category) }  // ← используем метод из DAO
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun hasNewsInCategory(categoryName: String): Boolean {
+        return newsDao.hasNewsByCategoryName(categoryName)
+    }
+
+    override fun searchNews(query: String): Flow<PagingData<News>> {
+        // Если запрос пустой — возвращаем пустой результат
+        if (query.isBlank()) {
+            return emptyFlow()
+        }
+
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false,
+                initialLoadSize = 20
+            ),
+            // ⚠️ НЕТ remoteMediator — только локальный поиск!
+            pagingSourceFactory = { newsDao.searchNewsByTitle(query) }
+        ).flow.map { pagingData ->
+            pagingData.map { it.toDomain() }
+        }
+    }
+    private fun <T : Any> emptyFlow(): Flow<PagingData<T>> = kotlinx.coroutines.flow.flow {
+        emit(PagingData.empty())
+    }
+
+    override suspend fun createNews(news: News): Result<News> {
+        return try {
+            if (!networkChecker.hasInternetConnection()) {
+                return Result.failure(IOException("No internet connection"))
             }
 
-        }
-    }
+            val remoteNews = news.toEntity()
+            val response = newsApi.createNews(remoteNews.toDTO())
 
-    override suspend fun createNews(news: News): News {
-        if (!networkChecker.hasInternetConnection()) {
-            throw IOException("No internet connection")
-        }
-        val remoteNews = news.toEntity()
-        val response = newsApi.createNews(remoteNews.toDTO())
-        if (!response.isSuccessful) {
-            throw IOException("No answer from server")
-        }
-
-        val createdNews = response.body()
-            ?: throw IllegalStateException("Server returned empty body with success code")
-
-        newsDao.createNews(createdNews.toEntity())
-        val localNews = createdNews.toEntity()
-        return localNews.toDomain()
-    }
-
-
-    override fun getNewsByCategoryName(categoryName: String): Flow<List<News>> {
-        return flow {
-            val localFlowNews =
-                newsDao.getNewsByCategoryName(categoryName).map { it.map { it.toDomain() } }
-            emitAll(localFlowNews)
-            if (networkChecker.hasInternetConnection()) {
-                try {
-                    val response = newsApi.getNewsByCategory(categoryName)
-                    if (response.isSuccessful) {
-                        response.body()?.let { newsDtoList ->
-                            val result = newsDtoList.map { it.toEntity() }
-                            newsDao.insertNews(result)
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e("REPO", "Error refreshing news", e)
-                }
+            if (!response.isSuccessful) {
+                return Result.failure(IOException("Server error: ${response.code()}"))
             }
 
+            val createdNews = response.body()
+                ?: return Result.failure(IllegalStateException("Server returned empty body"))
+
+            newsDao.createNews(createdNews.toEntity())
+            val entityNews = createdNews.toEntity()
+            Result.success(entityNews.toDomain())
+        } catch (e: Exception) {
+            Log.e("REPO", "Error creating news", e)
+            Result.failure(e)
         }
     }
 
-    override fun searchNewsByTitle(title: String): Flow<List<News>> {
-        return newsDao.searchNewsByTitle(title).map { it.map { it.toDomain() } }
+
+    override suspend fun fetchNewsByCategory(category: String) {
+        try {
+            val response = newsApi.fetchNewsByCategory(category)
+            if (!response.isSuccessful) {
+                throw Exception("Failed to fetch news for category $category: ${response.code()}")
+            }
+        } catch (e: Exception) {
+            throw Exception("Network error: ${e.message}")
+        }
     }
 
 }

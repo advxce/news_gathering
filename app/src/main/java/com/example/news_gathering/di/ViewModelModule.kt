@@ -6,6 +6,8 @@ import com.example.auth.login.viewModel.LoginViewModel
 import com.example.auth.register.viewModel.RegisterViewModel
 import com.example.core.di.AppViewModelFactory
 import com.example.core.di.ViewModelKey
+import com.example.news.viewModel.CreateNewsViewModel
+import com.example.news.viewModel.NewsViewModel
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.IntoMap
@@ -27,5 +29,15 @@ abstract class ViewModelModule {
     @IntoMap
     @ViewModelKey(RegisterViewModel::class)
     abstract fun bindRegisterViewModel(viewModel: RegisterViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(NewsViewModel::class)
+    abstract fun bindNewsViewModel(viewModel: NewsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CreateNewsViewModel::class)
+    abstract fun bindCreateViewModel(viewModel: CreateNewsViewModel): ViewModel
 
 }

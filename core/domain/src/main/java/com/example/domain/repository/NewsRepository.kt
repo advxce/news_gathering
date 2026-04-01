@@ -1,15 +1,21 @@
 package com.example.domain.repository
 
+import androidx.paging.PagingData
 import com.example.domain.model.News
 import kotlinx.coroutines.flow.Flow
 
 interface NewsRepository {
 
-    fun getAllNews(): Flow<List<News>>
+    fun getAllNews(): Flow<PagingData<News>>
 
-    suspend fun createNews(news: News): News
+    suspend fun createNews(news: News): Result<News>
 
-    fun getNewsByCategoryName(categoryName: String): Flow<List<News>>
+    suspend fun fetchNewsByCategory(category: String)
 
-    fun searchNewsByTitle(title: String): Flow<List<News>>
+    fun searchNews(query: String): Flow<PagingData<News>>
+
+    fun getNewsByCategory(category: String): Flow<PagingData<News>>
+
+    suspend fun hasNewsInCategory(categoryName: String): Boolean
+
 }

@@ -49,6 +49,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core"))
     implementation(project(":features:auth"))
+    implementation(project(":features:news"))
 
     implementation (libs.dagger)
     kapt (libs.dagger.compiler)

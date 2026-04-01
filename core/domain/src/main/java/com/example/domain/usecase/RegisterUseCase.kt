@@ -2,6 +2,8 @@ package com.example.domain.usecase
 
 import com.example.domain.model.User
 import com.example.domain.repository.AuthRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class RegisterUseCase(
     private val authRepository: AuthRepository
@@ -9,8 +11,8 @@ class RegisterUseCase(
     suspend operator fun invoke(
         username:String,
         password: String,
-        email: String):Result<User>{
-        return when {
+        email: String):Result<User> = withContext(Dispatchers.IO){
+        return@withContext when {
             username.isBlank() -> Result.failure(IllegalArgumentException("Введите имя пользователя"))
             password.length < 6 -> Result.failure(IllegalArgumentException("Пароль должен содержать минимум 6 символов"))
             !isValidEmail(email) -> Result.failure(IllegalArgumentException("wrong email"))

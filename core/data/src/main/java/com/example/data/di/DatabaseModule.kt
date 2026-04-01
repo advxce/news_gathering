@@ -3,8 +3,10 @@ package com.example.data.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.data.dao.CategoryDao
 import com.example.data.dao.CommentDao
 import com.example.data.dao.LogsDao
+import com.example.data.dao.NewsDao
 import com.example.data.dao.PermissionDao
 import com.example.data.dao.RoleDao
 import com.example.data.dao.UserDao
@@ -49,6 +51,13 @@ class DatabaseModule {
     @Singleton
     fun provideUserDao(db: NewsDatabase): UserDao = db.userDao()
 
+    @Provides
+    @Singleton
+    fun provideNewsDao(db: NewsDatabase): NewsDao = db.newsDao()
+
+    @Provides
+    @Singleton
+    fun provideCategoryDao(db: NewsDatabase): CategoryDao = db.categoryDao()
 
     companion object{
         private const val DATABASE_NAME = "news_gathering"

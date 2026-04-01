@@ -55,7 +55,8 @@ fun RegisterScreen(
                 message = (state as RegisterState.Error).msg,
                 onRetry = {
                     viewModel.resetState()
-                })
+                },
+                onOfflinePage = {})
         }
     }
 

@@ -39,6 +39,11 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(libs.network.retrofit)
 
+    implementation(libs.androidx.paging.runtime.ktx)
+    implementation(libs.androidx.paging.compose)
+
+    implementation(libs.androidx.room.paging)
+
     implementation (libs.dagger)
     kapt (libs.dagger.compiler)
 

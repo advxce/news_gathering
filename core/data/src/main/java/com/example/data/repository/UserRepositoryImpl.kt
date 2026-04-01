@@ -10,10 +10,14 @@ import com.example.domain.model.User
 import com.example.domain.repository.UserRepository
 import com.example.network.api.UserApi
 import com.example.network.utils.NetworkChecker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import okhttp3.Dispatcher
 import okio.IOException
 import javax.inject.Inject
 

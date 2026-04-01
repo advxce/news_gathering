@@ -4,8 +4,10 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.data.dao.CategoryDao
 import com.example.data.dao.CommentDao
 import com.example.data.dao.LogsDao
+import com.example.data.dao.NewsDao
 import com.example.data.dao.PermissionDao
 import com.example.data.dao.RoleDao
 import com.example.data.dao.UserDao
@@ -48,6 +50,8 @@ abstract class NewsDatabase() : RoomDatabase() {
     abstract fun permissionDao(): PermissionDao
     abstract fun roleDao(): RoleDao
     abstract fun userDao(): UserDao
+    abstract fun newsDao(): NewsDao
+    abstract fun categoryDao(): CategoryDao
 
     companion object{
         val MIGRATION_1_2 = object : Migration(1, 2) {

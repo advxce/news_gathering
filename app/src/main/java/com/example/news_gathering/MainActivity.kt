@@ -40,6 +40,11 @@ import com.example.auth.login.viewModel.LoginViewModel
 import com.example.auth.model.UserUi
 import com.example.auth.register.RegisterScreen
 import com.example.auth.register.viewModel.RegisterViewModel
+import com.example.news.screens.CreateNewsScreen
+import com.example.news.screens.NewsScreen
+import com.example.news.viewModel.CreateNewsViewModel
+import com.example.news.viewModel.NewsViewModel
+import com.example.news_gathering.Screen.*
 import com.example.news_gathering.ui.theme.News_gatheringTheme
 import javax.inject.Inject
 
@@ -81,10 +86,8 @@ fun AppNavigation(
     var currentScreen by remember { mutableStateOf<Screen>(Screen.Login) }
     var currentUser by remember { mutableStateOf<UserUi?>(null) }
 
-    // Обработка навигации
     when (currentScreen) {
         Screen.Login -> {
-            // Создаем ViewModel через фабрику
             val loginViewModel: LoginViewModel = viewModel(
                 factory = viewModelFactory,
                 key = "login_viewmodel"
@@ -97,13 +100,15 @@ fun AppNavigation(
                     currentUser = user
                     currentScreen = when (user.role.uppercase()) {
                         "ADMIN" -> Screen.Admin
-                        else -> Screen.News
+                        else -> News
                     }
                 },
                 onNavigateToRegister = {
-                    // Переход на экран регистрации
                     Log.d("Navigation", "Navigate to register")
                     currentScreen = Screen.Register
+                },
+                onNavigateToHomeOffline = {
+                    currentScreen = News
                 }
             )
         }
@@ -121,7 +126,7 @@ fun AppNavigation(
                     currentUser = user
                     currentScreen = when (user.role.uppercase()) {
                         "ADMIN" -> Screen.Admin
-                        else -> Screen.News
+                        else -> News
                     }
                 },
                 onNavigateToLogin = {
@@ -130,25 +135,22 @@ fun AppNavigation(
             )
         }
 
-        Screen.News -> {
-            // Главный экран с новостями
+        is Screen.News -> {
+            val newsViewModel: NewsViewModel = viewModel(
+                factory = viewModelFactory,
+                key = "news_viewmodel"
+            )
+
             NewsScreen(
-                user = currentUser,
-                onLogout = {
-                    // Выход из системы
-                    currentUser = null
-                    currentScreen = Screen.Login
-                },
-                onNavigateToAdmin = {
-                    if (currentUser?.isAdmin == true) {
-                        currentScreen = Screen.Admin
-                    }
+                viewModel = newsViewModel,
+                onNavigateToDetails = {},
+                onNavigateToCreate = {
+                    currentScreen = Screen.CreateNews
                 }
             )
         }
 
         Screen.Admin -> {
-            // Админ панель
             AdminScreen(
                 user = currentUser,
                 onBack = {
@@ -160,73 +162,25 @@ fun AppNavigation(
                 }
             )
         }
-    }
-}
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NewsScreen(
-    user: UserUi?,
-    onLogout: () -> Unit,
-    onNavigateToAdmin: () -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("News") },
-                actions = {
-                    // Кнопка админ панели (только для админов)
-                    if (user?.isAdmin == true) {
-                        IconButton(onClick = onNavigateToAdmin) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Admin Panel"
-                            )
-                        }
-                    }
-                    IconButton(onClick = onLogout) {
-                        Icon(
-                            imageVector = Icons.Default.ExitToApp,
-                            contentDescription = "Logout"
-                        )
-                    }
-                }
+        is Screen.CreateNews -> {
+            val createViewModel: CreateNewsViewModel = viewModel(
+                factory = viewModelFactory,
+                key = "create_viewmodel"
+            )
+
+            CreateNewsScreen(
+                createViewModel,
+                onNavigateToNewsScreen = {
+                    currentScreen = Screen.News
+                },
+                userId = currentUser?.id ?: -1,
+                modifier = Modifier
             )
         }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Welcome ${user?.displayName ?: "User"}!",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Role: ${user?.role ?: "QUEST"}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (user?.isAdmin == true)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.secondary
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = "Your email: ${user?.email ?: "Not set"}",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        }
     }
 }
 
-// Админ панель (заглушка)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(
@@ -277,7 +231,6 @@ fun AdminScreen(
                 )
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Админ функции
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -339,10 +292,10 @@ fun AdminScreen(
     }
 }
 
-// Навигационные экраны
 sealed class Screen {
     object Login : Screen()
     object Register : Screen()
     object News : Screen()
     object Admin : Screen()
+    object CreateNews: Screen()
 }

@@ -104,7 +104,7 @@ class AuthRepositoryImpl @Inject constructor(
 
             val loginBody = loginResponse.body()
                 ?: return Result.failure(IllegalStateException("Empty login response"))
-
+            tokenStorage.saveToken(loginBody.token)
             val userEntity = UserEntity(
                 username = username,
                 email = email,

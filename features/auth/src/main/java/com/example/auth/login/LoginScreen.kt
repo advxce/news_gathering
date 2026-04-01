@@ -2,6 +2,7 @@ package com.example.auth.login
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.auth.utilScreen.ErrorScreen
@@ -16,9 +17,11 @@ import com.example.auth.utilScreen.LoadingScreen
 fun LoginScreen(
     viewModel: LoginViewModel,
     onNavigateToHome: (UserUi) -> Unit,
-    onNavigateToRegister: () -> Unit
+    onNavigateToRegister: () -> Unit,
+    onNavigateToHomeOffline: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val userId by viewModel.userId.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.effect.collect { effect ->
@@ -31,22 +34,29 @@ fun LoginScreen(
                 is LoginEffect.ShowError -> {
                     // Показать Snackbar
                 }
+
+                LoginEffect.NavigateToHomeOffline -> onNavigateToHomeOffline()
             }
         }
     }
 
     when (state) {
         LoginState.Loading -> LoadingScreen()
-        is LoginState.Error -> ErrorScreen((state as LoginState.Error).msg) {
-            viewModel.resetState()
-        }
+        is LoginState.Error -> ErrorScreen(
+            message = (state as LoginState.Error).msg,
+            onRetry = {
+                viewModel.resetState()
+            },
+            onOfflinePage = {
+                viewModel.navigateToHomeOffline()
+            })
         LoginState.Idle -> LoginForm(
             onLogin = { username, password ->
                 viewModel.handleAction(Login(username, password))
             },
             onRegisterClick = {
                 viewModel.navigateToRegister()
-            }
+            },
         )
         is LoginState.Success -> {}
     }

@@ -25,6 +25,8 @@ import com.example.network.di.NetworkModule
 import com.example.network.di.TokenModule
 import com.example.network.interceptor.AuthInterceptor
 import com.example.network.utils.TokenStorage
+import com.example.news.di.NewsMapperModule
+import com.example.news.mapper.NewsMapper
 import com.example.news_gathering.di.ContextModule
 import com.example.news_gathering.di.UseCaseModule
 import com.example.news_gathering.di.ViewModelModule
@@ -56,7 +58,8 @@ class NewsApp: Application() {
         DatabaseModule::class,
         RepositoryModule::class,
         UseCaseModule::class,
-        ViewModelModule::class
+        ViewModelModule::class,
+        NewsMapperModule::class
     ]
 )
 interface AppComponent{

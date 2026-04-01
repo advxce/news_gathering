@@ -6,6 +6,7 @@ import com.example.auth.login.states.LoginAction
 import com.example.auth.login.states.LoginEffect
 import com.example.auth.login.states.LoginState
 import com.example.auth.mapper.toUi
+import com.example.auth.model.UserUi
 import com.example.domain.usecase.LoginUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,10 @@ class LoginViewModel @Inject constructor(
     private val _effect = MutableSharedFlow<LoginEffect>()
     val effect: SharedFlow<LoginEffect> = _effect.asSharedFlow()
 
+    private val _userId = MutableStateFlow<Long?>(null)
+    val userId: StateFlow<Long?>
+        get() = _userId.asStateFlow()
+
     fun handleAction(action: LoginAction){
         when(action){
             is LoginAction.Login -> {
@@ -41,6 +46,11 @@ class LoginViewModel @Inject constructor(
         }
     }
 
+    fun navigateToHomeOffline(){
+        viewModelScope.launch {
+            _effect.emit(LoginEffect.NavigateToHomeOffline)
+        }
+    }
     private fun login(username: String, password: String) {
         viewModelScope.launch {
             _state.value = LoginState.Loading
@@ -50,6 +60,7 @@ class LoginViewModel @Inject constructor(
             _state.value = result.fold(
                 onSuccess = { user ->
                     val userUi = user.toUi()
+                    _userId.value = userUi.id
                     _effect.emit(LoginEffect.NavigateToHome(userUi))
                     LoginState.Success(userUi)
                 },

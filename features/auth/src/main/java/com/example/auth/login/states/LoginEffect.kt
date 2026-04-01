@@ -7,4 +7,5 @@ sealed interface LoginEffect {
     data class NavigateToHome(val user: UserUi): LoginEffect
     data class ShowError(val msg: String): LoginEffect
     object NavigateToRegister: LoginEffect
+    object NavigateToHomeOffline: LoginEffect
 }

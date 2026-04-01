@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LoginForm(
     onLogin: (String, String) -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
 ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -139,7 +139,7 @@ fun LoginForm(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = {  }) {
+            TextButton(onClick = { }) {
                 Text("Forgot Password?")
             }
         }
@@ -174,7 +174,9 @@ fun LoginForm(
         Spacer(modifier = Modifier.height(16.dp))
 
         OutlinedButton(
-            onClick = onRegisterClick,
+            onClick = {
+                onRegisterClick
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)

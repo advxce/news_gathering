@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ErrorScreen(
     message: String,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onOfflinePage: () -> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -59,6 +60,12 @@ fun ErrorScreen(
                 modifier = Modifier.fillMaxWidth(0.6f)
             ) {
                 Text("Try Again")
+            }
+            Button(
+                onClick = onOfflinePage,
+                modifier = Modifier.fillMaxWidth(0.6f)
+            ) {
+                Text("Go to offline version")
             }
         }
     }
