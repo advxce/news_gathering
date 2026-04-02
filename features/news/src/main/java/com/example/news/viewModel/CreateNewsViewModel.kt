@@ -42,7 +42,7 @@ class CreateNewsViewModel @Inject constructor(
                 categoryName = categoryName,
                 authorId = authorId,
                 image = image,
-                publishedAt = "",
+                publishedAt = System.currentTimeMillis().toString(),
                 sourceId = -1
             )
 
