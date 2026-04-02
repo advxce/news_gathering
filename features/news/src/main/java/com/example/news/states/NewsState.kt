@@ -2,6 +2,7 @@ package com.example.news.states
 
 import androidx.paging.PagingData
 import com.example.news.model.NewsUi
+import kotlinx.coroutines.flow.Flow
 
 interface NewsState {
     object Idle: NewsState

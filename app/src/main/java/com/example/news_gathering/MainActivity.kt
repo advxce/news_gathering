@@ -40,7 +40,9 @@ import com.example.auth.login.viewModel.LoginViewModel
 import com.example.auth.model.UserUi
 import com.example.auth.register.RegisterScreen
 import com.example.auth.register.viewModel.RegisterViewModel
+import com.example.news.model.NewsUi
 import com.example.news.screens.CreateNewsScreen
+import com.example.news.screens.NewsDetailScreen
 import com.example.news.screens.NewsScreen
 import com.example.news.viewModel.CreateNewsViewModel
 import com.example.news.viewModel.NewsViewModel
@@ -87,7 +89,7 @@ fun AppNavigation(
     var currentUser by remember { mutableStateOf<UserUi?>(null) }
 
     when (currentScreen) {
-        Screen.Login -> {
+        Login -> {
             val loginViewModel: LoginViewModel = viewModel(
                 factory = viewModelFactory,
                 key = "login_viewmodel"
@@ -99,13 +101,13 @@ fun AppNavigation(
                     Log.d("Navigation", "User logged in: ${user.username}")
                     currentUser = user
                     currentScreen = when (user.role.uppercase()) {
-                        "ADMIN" -> Screen.Admin
+                        "ADMIN" -> Admin
                         else -> News
                     }
                 },
                 onNavigateToRegister = {
                     Log.d("Navigation", "Navigate to register")
-                    currentScreen = Screen.Register
+                    currentScreen = Register
                 },
                 onNavigateToHomeOffline = {
                     currentScreen = News
@@ -113,7 +115,7 @@ fun AppNavigation(
             )
         }
 
-        Screen.Register -> {
+        Register -> {
 
             val registerViewModel: RegisterViewModel = viewModel(
                 factory = viewModelFactory,
@@ -125,17 +127,17 @@ fun AppNavigation(
                 onNavigateToHome = {user->
                     currentUser = user
                     currentScreen = when (user.role.uppercase()) {
-                        "ADMIN" -> Screen.Admin
+                        "ADMIN" -> Admin
                         else -> News
                     }
                 },
                 onNavigateToLogin = {
-                    currentScreen = Screen.Login
+                    currentScreen = Login
                 }
             )
         }
 
-        is Screen.News -> {
+        is News -> {
             val newsViewModel: NewsViewModel = viewModel(
                 factory = viewModelFactory,
                 key = "news_viewmodel"
@@ -143,27 +145,29 @@ fun AppNavigation(
 
             NewsScreen(
                 viewModel = newsViewModel,
-                onNavigateToDetails = {},
+                onNavigateToDetails = {news->
+                    currentScreen = Screen.NewsDetail(news)
+                },
                 onNavigateToCreate = {
-                    currentScreen = Screen.CreateNews
+                    currentScreen = CreateNews
                 }
             )
         }
 
-        Screen.Admin -> {
+        Admin -> {
             AdminScreen(
                 user = currentUser,
                 onBack = {
-                    currentScreen = Screen.News
+                    currentScreen = News
                 },
                 onLogout = {
                     currentUser = null
-                    currentScreen = Screen.Login
+                    currentScreen = Login
                 }
             )
         }
 
-        is Screen.CreateNews -> {
+        is CreateNews -> {
             val createViewModel: CreateNewsViewModel = viewModel(
                 factory = viewModelFactory,
                 key = "create_viewmodel"
@@ -172,10 +176,19 @@ fun AppNavigation(
             CreateNewsScreen(
                 createViewModel,
                 onNavigateToNewsScreen = {
-                    currentScreen = Screen.News
+                    currentScreen = News
                 },
                 userId = currentUser?.id ?: -1,
                 modifier = Modifier
+            )
+        }
+
+        is NewsDetail -> {
+            NewsDetailScreen(
+                newsUi = (currentScreen as NewsDetail).news,
+                onBack = {
+                    currentScreen = Screen.News
+                }
             )
         }
     }
@@ -298,4 +311,5 @@ sealed class Screen {
     object News : Screen()
     object Admin : Screen()
     object CreateNews: Screen()
+    data class NewsDetail(val news: NewsUi): Screen()
 }

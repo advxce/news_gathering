@@ -51,14 +51,24 @@ class CategoryRepositoryImpl @Inject constructor(
         }.flowOn(Dispatchers.IO)
     }
 
-    override suspend fun getCategoryById(categoryId: Long): Category {
-        val category = categoryDao.getCategoryById(categoryId)
-        return category.toDomain()
+    override suspend fun getCategoryById(categoryId: Long): Category? {
+        return try {
+            val categoryEntity = categoryDao.getCategoryById(categoryId)
+            categoryEntity?.toDomain()
+        } catch (e: Exception) {
+            Log.e("Category", "Error getting category by id: $categoryId", e)
+            null
+        }
     }
 
-    override suspend fun getCategoryByName(categoryName: String): Category {
-        val category = categoryDao.getCategoryByName(categoryName)
-        return category.toDomain()
+    override suspend fun getCategoryByName(categoryName: String): Category? {
+        return try {
+            val categoryEntity = categoryDao.getCategoryByName(categoryName)
+            categoryEntity?.toDomain()
+        } catch (e: Exception) {
+            Log.e("Category", "Error getting category by name: $categoryName", e)
+            null
+        }
     }
 
 

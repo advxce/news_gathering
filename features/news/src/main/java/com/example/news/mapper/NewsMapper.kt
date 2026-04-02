@@ -13,6 +13,7 @@ class NewsMapper @Inject constructor(
 ){
     suspend fun toUi(news: News): NewsUi {
         val category = getCategoryByIdUseCase(news.categoryId?: 1)
+            ?: Category(id = -1, name = "Unknown", description = null)
         return NewsUi(
             id = news.id,
             title = news.title,
@@ -27,6 +28,7 @@ class NewsMapper @Inject constructor(
 
     suspend fun toDomain(newsUi: NewsUi): News {
         val category = getCategoryByNameUseCase(newsUi.categoryName)
+            ?: Category(id = -1, name = newsUi.categoryName,description = null)
         return News(
             id = newsUi.id,
             title = newsUi.title,

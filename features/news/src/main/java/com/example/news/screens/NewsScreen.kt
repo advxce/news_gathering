@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -43,251 +44,108 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.example.domain.model.News
 import com.example.news.model.NewsUi
+import com.example.news.states.NewsAction
+import com.example.news.states.NewsEffect
+import com.example.news.states.NewsState
 import com.example.news.viewModel.NewsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(
     viewModel: NewsViewModel,
-    onNavigateToDetails: (Int) -> Unit,
+    onNavigateToDetails: (NewsUi) -> Unit,
     onNavigateToCreate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val searchQuery by viewModel.searchQuery.collectAsState()
     val currentCategory by viewModel.currentCategory.collectAsState()
-    val newsPagingItems = viewModel.newsPagingData.collectAsLazyPagingItems()
+    val state by viewModel.state.collectAsState()
+    val lazyPagingItems = viewModel.newsPagingData.collectAsLazyPagingItems()
 
-    var showSearchBar by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is NewsEffect.NavigateToNewsDetail -> {
+                    onNavigateToDetails(effect.news)
+                }
+
+                NewsEffect.NavigateToCreate -> {
+                    onNavigateToCreate
+                }
+
+                is NewsEffect.ShowError -> {
+
+                }
+            }
+        }
+    }
+
 
     Scaffold(
         topBar = {
-            if (showSearchBar) {
-                TopAppBar(
-                    title = {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { viewModel.setSearchQuery(it) },
-                            placeholder = { Text("Search news...") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            viewModel.clearSearch()
-                            showSearchBar = false
-                        }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                        }
-                    }
-                )
-            } else {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = if (currentCategory != null) "News - $currentCategory" else "News"
-                        )
-                    },
-                    actions = {
-                        IconButton(onClick = { showSearchBar = true }) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
-                        }
-                        IconButton(onClick = onNavigateToCreate) {
-                            Icon(Icons.Default.Add, contentDescription = "Create")
-                        }
-                    }
-                )
-            }
+            NewsTopAppBar(
+                currentCategory = currentCategory,
+                onNavigateToCreate = onNavigateToCreate,
+                viewModel = viewModel,
+                searchQuery = searchQuery
+            )
         }
     ) { paddingValues ->
-        Box(
+
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            when {
-                newsPagingItems.loadState.refresh is LoadState.Loading &&
-                        newsPagingItems.itemCount == 0 -> {
-                    // Первичная загрузка
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
 
-                newsPagingItems.loadState.refresh is LoadState.Error -> {
-                    // Ошибка загрузки
-                    ErrorScreen(
-                        message = (newsPagingItems.loadState.refresh as LoadState.Error)
-                            .error.message ?: "Failed to load news",
-                        onRetry = { newsPagingItems.refresh() }
-                    )
-                }
-
-                else -> {
-                    NewsList(
-                        newsPagingItems = newsPagingItems,
-                        onNewsClick = onNavigateToDetails
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun NewsList(
-    newsPagingItems: LazyPagingItems<NewsUi>,
-    onNewsClick: (Int) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(
-            count = newsPagingItems.itemCount,
-            key = { index -> newsPagingItems[index]?.id ?: index }
-        ) { index ->
-            val news = newsPagingItems[index]
-            news?.let {
-                NewsCard(
-                    news = it,
-                    onClick = { onNewsClick(it.id.toInt()) }
-                )
-            }
-        }
-
-        // Индикатор загрузки следующей страницы
-        if (newsPagingItems.loadState.append is LoadState.Loading) {
-            item {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-        }
-
-        // Ошибка загрузки следующей страницы
-        if (newsPagingItems.loadState.append is LoadState.Error) {
-            item {
-                ErrorFooter {
-                    newsPagingItems.retry()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun NewsCard(
-    news: NewsUi,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                text = news.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2
+            NewsCategoryList(
+                selectedCategory = currentCategory ?: "all",
+                onCategorySelected = { category ->
+                    if (category == "all") {
+                        viewModel.onAction(NewsAction.SelectCategory(null))
+                    } else {
+                        viewModel.onAction(NewsAction.SelectCategory(category))
+                    }
+                },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = news.content.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 3,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
             ) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = news.categoryName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
+
+
+                when (state) {
+                    NewsState.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    }
+
+                    NewsState.Idle -> {
+
+                    }
+
+                    is NewsState.Success -> {
+                        NewsList(
+                            newsPagingItems = lazyPagingItems,
+                            onNewsClick = { viewModel.navigateToDetails(it) },
+                        )
+                    }
+
+                    is NewsState.Error -> {
+                        ErrorScreen(
+                            (state as NewsState.Error).msg,
+                            onRetry = {
+
+                            }
+                        )
+                    }
                 }
-//                Text(
-//                    text = formatDate(news.publishedAt),
-//                    style = MaterialTheme.typography.bodySmall,
-//                    color = MaterialTheme.colorScheme.onSurfaceVariant
-//                )
+
+
             }
         }
     }
 }
 
 
-@Composable
-fun ErrorScreen(
-    message: String,
-    onRetry: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Default.Error,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Error loading news",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        Button(onClick = onRetry) {
-            Text("Retry")
-        }
-    }
-}
 
-@Composable
-fun ErrorFooter(onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Failed to load more news",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Button(onClick = onRetry) {
-            Text("Retry")
-        }
-    }
-}
-
-private fun formatDate(timestamp: String?): String {
-    val date = java.util.Date(timestamp)
-    val format = java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault())
-    return format.format(date)
-}

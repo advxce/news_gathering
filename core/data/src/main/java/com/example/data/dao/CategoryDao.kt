@@ -16,10 +16,10 @@ interface CategoryDao {
     fun getAllCategory(): Flow<List<CategoryEntity>>
 
     @Query("SELECT * FROM categories WHERE id = :categoryId")
-    suspend fun getCategoryById(categoryId: Long): CategoryEntity
+    suspend fun getCategoryById(categoryId: Long): CategoryEntity?
 
     @Query("SELECT * FROM categories WHERE name = :categoryName")
-    suspend fun getCategoryByName(categoryName: String): CategoryEntity
+    suspend fun getCategoryByName(categoryName: String): CategoryEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAllCategories(categories: List<CategoryEntity>)

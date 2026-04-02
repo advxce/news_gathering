@@ -21,7 +21,7 @@ class NewsRemoteMediator(
     private val searchQuery: String? = null
 ) : RemoteMediator<Int, NewsEntity>() {
 
-    // Храним состояние пагинации
+
     private var nextPage: Int = 0
     private var isEndReached: Boolean = false
 
@@ -32,7 +32,6 @@ class NewsRemoteMediator(
         return when (loadType) {
             LoadType.REFRESH -> loadRefresh(state)
             LoadType.PREPEND -> {
-                // Не поддерживаем загрузку вверх (начало списка)
                 MediatorResult.Success(endOfPaginationReached = true)
             }
             LoadType.APPEND -> loadAppend(state)
@@ -40,7 +39,6 @@ class NewsRemoteMediator(
     }
 
     private suspend fun loadRefresh(state: PagingState<Int, NewsEntity>): MediatorResult {
-        // Сбрасываем состояние при обновлении
         nextPage = 0
         isEndReached = false
 
@@ -49,7 +47,6 @@ class NewsRemoteMediator(
                 return MediatorResult.Success(endOfPaginationReached = false)
             }
 
-            // Загружаем первую страницу (page = 0)
             val response = when {
                 searchQuery != null -> newsApi.searchNews(
                     query = searchQuery,
@@ -78,10 +75,8 @@ class NewsRemoteMediator(
 
             val entities = newsPage.content.map { it.toEntity() }
 
-            // Очищаем БД и сохраняем первую страницу
             updateNewsInDatabase(newEntities = entities)
 
-            // Определяем, есть ли следующая страница
             isEndReached = newsPage.last || newsPage.content.isEmpty()
             nextPage = if (isEndReached) 0 else newsPage.page + 1
 
@@ -96,24 +91,19 @@ class NewsRemoteMediator(
     }
 
     private suspend fun updateNewsInDatabase(newEntities: List<NewsEntity>) {
-        // Получаем существующие ID
         val existingIds = newsDao.getAllIds()
 
-        // Разделяем на новые и существующие
         val toInsert = newEntities.filter { it.id !in existingIds }
         val toUpdate = newEntities.filter { it.id in existingIds }
 
-        // Вставляем новые
         if (toInsert.isNotEmpty()) {
             newsDao.insertNews(toInsert)
         }
 
-        // Обновляем существующие
         toUpdate.forEach { news ->
             newsDao.updateNews(news)
         }
 
-        // Удаляем те, что больше не в ответе (если нужно)
         val newIds = newEntities.map { it.id }.toSet()
         val toDelete = existingIds.filter { it !in newIds }
         if (toDelete.isNotEmpty()) {
@@ -122,7 +112,6 @@ class NewsRemoteMediator(
     }
 
     private suspend fun loadAppend(state: PagingState<Int, NewsEntity>): MediatorResult {
-        // Если конец уже достигнут — не загружаем
         if (isEndReached) {
             return MediatorResult.Success(endOfPaginationReached = true)
         }
@@ -132,7 +121,6 @@ class NewsRemoteMediator(
                 return MediatorResult.Success(endOfPaginationReached = false)
             }
 
-            // Загружаем следующую страницу
             val response = when {
                 searchQuery != null -> newsApi.searchNews(
                     query = searchQuery,

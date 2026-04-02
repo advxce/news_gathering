@@ -9,7 +9,7 @@ class GetCategoryByNameUseCase(
     private val categoryRepository: CategoryRepository
 ) {
 
-    suspend operator fun invoke(categoryName: String): Category = withContext(Dispatchers.IO) {
+    suspend operator fun invoke(categoryName: String): Category? = withContext(Dispatchers.IO) {
         return@withContext categoryRepository.getCategoryByName(categoryName)
     }
 

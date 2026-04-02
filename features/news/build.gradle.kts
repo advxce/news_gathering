@@ -39,6 +39,8 @@ android {
 
 dependencies {
 
+    implementation(libs.coil.compose)
+
     implementation(project(":core:domain"))
     implementation (libs.dagger)
     debugImplementation(libs.ui.tooling)

@@ -7,8 +7,8 @@ interface CategoryRepository {
 
     fun getAllCategories(): Flow<List<Category>>
 
-    suspend fun getCategoryById(categoryId:Long): Category
+    suspend fun getCategoryById(categoryId:Long): Category?
 
-    suspend fun getCategoryByName(categoryName:String): Category
+    suspend fun getCategoryByName(categoryName:String): Category?
 
 }

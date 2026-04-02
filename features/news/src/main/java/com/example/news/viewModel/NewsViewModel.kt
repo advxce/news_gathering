@@ -20,12 +20,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -51,51 +54,88 @@ class NewsViewModel @Inject constructor(
         get() = _effect.asSharedFlow()
 
 
-    fun onAction(action: NewsAction){
-        when(action){
-            NewsAction.GetAllNews -> {}
-            is NewsAction.Search -> {}
-            is NewsAction.SelectCategory -> {}
-            NewsAction.ClearSearch -> {}
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val newsPagingData: Flow<PagingData<NewsUi>> = combine(
+        _searchQuery,
+        _currentCategory
+    ) { query, category ->
+        when {
+            query.isNotBlank() -> searchNewsUseCase(query)
+                .map { it.map { newsMapper.toUi(it) } }
+
+            category != null -> getNewsByCategoryUseCase(category)
+                .map { it.map { newsMapper.toUi(it) } }
+
+            else -> getAllNewsUseCase()
+                .map { it.map { newsMapper.toUi(it) } }
+        }
+    }.flatMapLatest { it }
+        .cachedIn(viewModelScope)
+        .catch { e ->
+            viewModelScope.launch {
+                _effect.emit(NewsEffect.ShowError(e.message ?: "Unknown error"))
+            }
+            emit(PagingData.empty())
+        }
+
+
+    init {
+        loadNews()
+    }
+
+    fun onAction(action: NewsAction) {
+        when (action) {
+            NewsAction.GetAllNews -> {
+                _searchQuery.value = ""
+                _currentCategory.value = null
+            }
+
+            is NewsAction.Search -> {
+                searchNews(action.query)
+            }
+
+            is NewsAction.SelectCategory -> {
+                selectCategory(action.categoryName)
+            }
+
+            NewsAction.ClearSearch -> {
+                clearSearch()
+            }
         }
     }
 
-//    fun getNewsPagingData(){
-//        viewModelScope.launch {
-            @OptIn(ExperimentalCoroutinesApi::class)
-            val newsPagingData: Flow<PagingData<NewsUi>> = combine(
-                _searchQuery,
-                _currentCategory
-            ) { query, category ->
-                when {
-                    query.isNotBlank() -> searchNewsUseCase(query).map{it.map{newsMapper.toUi(it)}}
-                    category != null -> getNewsByCategoryUseCase(category).map{it.map{newsMapper.toUi(it)}}
-                    else -> getAllNewsUseCase().map{it.map{newsMapper.toUi(it)}}
-                }
-            }.flatMapLatest { it }
-                .cachedIn(viewModelScope)
-
-//            newsPagingData.collect { pagingData->
-//                _state.value = NewsState.Success(pagingData)
-//            }
-//
-//        }
-//    }
-
-
-    fun setSearchQuery(query: String) {
-        _searchQuery.value = query
+    private fun searchNews(query: String) {
+        viewModelScope.launch {
+            _searchQuery.value = query
+        }
     }
 
-    fun setCategory(category: String?) {
-        _currentCategory.value = category
+    private fun selectCategory(categoryName: String?) {
+        viewModelScope.launch {
+            _currentCategory.value = categoryName
+        }
     }
+
+
+    private fun loadNews() {
+        _state.value = NewsState.Loading
+        viewModelScope.launch {
+            newsPagingData.collect { pagingData->
+                _state.value  = NewsState.Success(pagingData)
+            }
+        }
+    }
+
+
 
     fun clearSearch() {
         _searchQuery.value = ""
     }
 
-
-
+    fun navigateToDetails(newsUi: NewsUi) {
+        viewModelScope.launch {
+            _effect.emit(NewsEffect.NavigateToNewsDetail(newsUi))
+        }
+    }
 
 }

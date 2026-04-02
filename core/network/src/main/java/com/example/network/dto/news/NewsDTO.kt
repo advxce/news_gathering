@@ -11,5 +11,5 @@ data class NewsDTO(
     val sourceId: Long? = null,
     val categoryId: Long? = null,
     val authorId: Long? = null,
-    val image: String? = null,
+    val image: String?,
 )

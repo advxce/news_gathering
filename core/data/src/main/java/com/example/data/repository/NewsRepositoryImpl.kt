@@ -17,6 +17,7 @@ import com.example.domain.repository.NewsRepository
 import com.example.network.api.NewsApi
 import com.example.network.utils.NetworkChecker
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -47,7 +48,10 @@ class NewsRepositoryImpl @Inject constructor(
             ),
             pagingSourceFactory = { newsDao.getNewsPagingSource() }
         ).flow.map { pagingData ->
-            pagingData.map { it.toDomain() }
+            pagingData.map {
+                println("news: $it")
+                it.toDomain()
+            }
         }
     }
 
@@ -69,6 +73,9 @@ class NewsRepositoryImpl @Inject constructor(
             pagingSourceFactory = { newsDao.getPagingSourceByCategoryName(category) }  // ← используем метод из DAO
         ).flow.map { pagingData ->
             pagingData.map { it.toDomain() }
+        }.catch { e ->
+            Log.e("REPO", "Error loading news by category: $category", e)
+            emit(PagingData.empty())
         }
     }
 
@@ -77,7 +84,6 @@ class NewsRepositoryImpl @Inject constructor(
     }
 
     override fun searchNews(query: String): Flow<PagingData<News>> {
-        // Если запрос пустой — возвращаем пустой результат
         if (query.isBlank()) {
             return emptyFlow()
         }
@@ -88,12 +94,12 @@ class NewsRepositoryImpl @Inject constructor(
                 enablePlaceholders = false,
                 initialLoadSize = 20
             ),
-            // ⚠️ НЕТ remoteMediator — только локальный поиск!
             pagingSourceFactory = { newsDao.searchNewsByTitle(query) }
         ).flow.map { pagingData ->
             pagingData.map { it.toDomain() }
         }
     }
+
     private fun <T : Any> emptyFlow(): Flow<PagingData<T>> = kotlinx.coroutines.flow.flow {
         emit(PagingData.empty())
     }
@@ -126,6 +132,10 @@ class NewsRepositoryImpl @Inject constructor(
 
     override suspend fun fetchNewsByCategory(category: String) {
         try {
+            if (!networkChecker.hasInternetConnection()) {
+                Log.w("REPO", "No internet connection, skipping fetch for category: $category")
+                return
+            }
             val response = newsApi.fetchNewsByCategory(category)
             if (!response.isSuccessful) {
                 throw Exception("Failed to fetch news for category $category: ${response.code()}")

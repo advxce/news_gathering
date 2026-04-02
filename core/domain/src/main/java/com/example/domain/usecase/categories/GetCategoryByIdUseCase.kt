@@ -9,9 +9,10 @@ class GetCategoryByIdUseCase(
     private val categoryRepository: CategoryRepository
 ) {
 
-    suspend operator fun invoke(categoryId: Long): Category = withContext(Dispatchers.IO) {
-        val category = categoryRepository.getCategoryById(categoryId)
-        return@withContext category
+
+    suspend operator fun invoke(categoryId: Long): Category?= withContext(Dispatchers.IO) {
+        return@withContext categoryRepository.getCategoryById(categoryId)
     }
+
 
 }
